@@ -1,247 +1,202 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import '../assets/css/styles.css';
+import { FiArrowRight, FiArrowUpRight, FiDatabase, FiCode, FiCpu, FiShield, FiDownload, FiMapPin } from 'react-icons/fi';
+import Layout, { Reveal, cvFiles, socials } from '../components/Layout';
+import { ExperienceItem, ProjectCard, SectionHeader } from '../components/Blocks';
+import { usePrefs } from '../context/Preferences';
+import { profile } from '../i18n/content';
+import profilePhoto from '../assets/img/profile.jpg';
+import beeiaPhoto from '../assets/img/beeia-reboot.jpg';
+
+const whatIcons = [<FiDatabase />, <FiCode />, <FiCpu />, <FiShield />];
 
 function Home() {
-  const personalInfo = {
-    name: 'Mayron Malaquias',
-    role: 'Data Analyst & Web Developer',
-    location: 'Brasília, Brazil',
-    email: 'mayron.malaquias.eng@gmail.com',
-    linkedin: 'https://www.linkedin.com/in/mayronn/',
-    github: 'https://github.com/Mayronmalaquias',
-  };
-
-  const countersRef = useRef([]);
-
-  useEffect(() => {
-    const targets = [10, 5, 100];
-    const suffixes = ['+', '+', '%'];
-    countersRef.current.forEach((el, i) => {
-      if (!el) return;
-      let start = 0;
-      const end = targets[i];
-      const duration = 1400;
-      const step = Math.ceil(end / (duration / 16));
-      const timer = setInterval(() => {
-        start = Math.min(start + step, end);
-        el.textContent = start + suffixes[i];
-        if (start >= end) clearInterval(timer);
-      }, 16);
-    });
-  }, []);
-
-  const skills = [
-    {
-      icon: '◈',
-      title: 'Data Analysis',
-      desc: 'Cleaning, modeling and interpreting datasets to surface patterns and drive strategic decisions.',
-    },
-    {
-      icon: '▣',
-      title: 'Business Intelligence',
-      desc: 'Dashboards, KPIs and visual reports that translate raw data into executive clarity.',
-    },
-    {
-      icon: '◉',
-      title: 'Web Development',
-      desc: 'Responsive, performance-first interfaces connecting data systems to end users.',
-    },
-    {
-      icon: '◆',
-      title: 'Automation & ETL',
-      desc: 'Pipelines and scripts that eliminate manual work and keep data flowing reliably.',
-    },
-  ];
-
-  const techStack = [
-    'Python', 'SQL', 'PostgreSQL', 'Power BI',
-    'React', 'JavaScript', 'Pandas', 'Flask',
-    'ETL', 'Excel', 'Git', 'Web Scraping',
-  ];
+  const { t, lang } = usePrefs();
+  const h = t.home;
+  const cv = cvFiles[lang];
+  const featured = t.projects.items.filter((p) => p.featured && p.id !== 'beeia');
 
   return (
-    <main className="home-page">
-      <a href="#main-content" className="skip-link">Pular para o conteúdo</a>
-
-      {/* ── NAV ── */}
-      <nav className="home-navbar">
-        <div className="logo">
-          <span className="logo-dot" />
-          miron<span className="logo-accent">dev</span>
-        </div>
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-          <Link to="/projects">Projects</Link>
-          <Link to="/contact">Contact</Link>
-        </div>
-      </nav>
-
+    <Layout>
       {/* ── HERO ── */}
-      <section id="main-content" className="hero-section">
-        <div className="hero-content">
-
-          <div className="hero-text">
-            <div className="hero-badge">
-              <span className="badge-dot" />
-              Available for opportunities
-            </div>
-
+      <section className="pf-hero">
+        <div className="pf-container pf-hero-grid">
+          <div className="pf-hero-text">
+            <span className="pf-badge">
+              <span className="pf-pulse" />
+              {h.badge}
+            </span>
             <h1>
-              Turning raw data<br />
-              into <span className="hero-accent">clear answers.</span>
+              {h.title[0]} <span className="pf-hl">{h.title[1]}</span>
+              <br />
+              <span className="pf-muted-h">{h.title[2]}</span>
             </h1>
+            <p className="pf-lead">{h.sub}</p>
 
-            <p className="hero-sub">
-              Data Analyst & Web Developer based in Brasília. I work at the intersection
-              of engineering, analytics and business — building systems that make data
-              visible, useful and actionable.
-            </p>
-
-            <div className="hero-meta-row">
-              <span className="hero-meta-item">
-                <span className="hero-meta-label">Focus</span>
-                Data · BI · Web
-              </span>
-              <span className="hero-meta-divider" />
-              <span className="hero-meta-item">
-                <span className="hero-meta-label">Based</span>
-                Brasília, BR
-              </span>
-              <span className="hero-meta-divider" />
-              <span className="hero-meta-item">
-                <span className="hero-meta-label">Degree</span>
-                Computer Engineering
-              </span>
+            <div className="pf-actions">
+              <Link to="/projects" className="pf-btn pf-btn-primary">
+                {h.ctaProjects} <FiArrowRight />
+              </Link>
+              <a href={cv.href} download={cv.name} className="pf-btn pf-btn-ghost">
+                <FiDownload /> {t.common.cv}
+              </a>
             </div>
 
-            <div className="hero-buttons">
-              <Link to="/projects" className="btn-primary">View Projects →</Link>
-              <Link to="/contact" className="btn-secondary">Contact Me</Link>
-            </div>
-
-            <div className="hero-socials">
-              <a href={personalInfo.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-              <a href={personalInfo.github} target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a href={`mailto:${personalInfo.email}`}>Email ↗</a>
+            <div className="pf-socials pf-hero-socials">
+              {socials.map((s) => (
+                <a key={s.key} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
+                  {s.icon}
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* ── PROFILE CARD ── */}
-          <div className="hero-card">
-            <div className="profile-card">
-              <div className="profile-card-top">
-                <div className="profile-avatar">
-                  <img src="/maypic.jpeg" alt="Mayron Malaquias" />
-                </div>
-                <div className="profile-status">
-                  <span className="status-dot" />
-                  Open to work
-                </div>
-              </div>
-
-              <h3>{personalInfo.name}</h3>
-              <p className="profile-role">{personalInfo.role}</p>
-
-              <div className="profile-divider" />
-
-              <div className="profile-info-grid">
-                <div className="profile-info-item">
-                  <span>Location</span>
-                  <strong>{personalInfo.location}</strong>
-                </div>
-                <div className="profile-info-item">
-                  <span>Focus</span>
-                  <strong>Data & BI</strong>
-                </div>
-                <div className="profile-info-item">
-                  <span>Semester</span>
-                  <strong>7th — IESB</strong>
-                </div>
-                <div className="profile-info-item">
-                  <span>Status</span>
-                  <strong>Open to projects</strong>
-                </div>
-              </div>
+          <Reveal className="pf-hero-card">
+            <div className="pf-photo">
+              <img src={profilePhoto} alt={profile.name} />
             </div>
-          </div>
+            <div className="pf-hero-card-body">
+              <h3>{profile.name}</h3>
+              <p>{h.roleCard}</p>
+              <dl>
+                <div>
+                  <dt>
+                    <FiMapPin />
+                  </dt>
+                  <dd>{h.location}</dd>
+                </div>
+                <div>
+                  <dt>{h.focus}</dt>
+                  <dd>{h.focusValue}</dd>
+                </div>
+                <div>
+                  <dt>{h.education}</dt>
+                  <dd>{h.educationValue}</dd>
+                </div>
+              </dl>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ── STATS ── */}
-      <section className="stats-section">
-        {[
-          { val: 10, suf: '+', label: 'Projects Delivered', sub: 'data & web' },
-          { val: 5, suf: '+', label: 'Technologies', sub: 'in daily use' },
-          { val: 100, suf: '%', label: 'Results Focus', sub: 'always' },
-        ].map((s, i) => (
-          <div className="stat-card" key={i}>
-            <div className="stat-number" ref={el => countersRef.current[i] = el}>
-              {s.val}{s.suf}
-            </div>
-            <div className="stat-label">{s.label}</div>
-            <div className="stat-sub">{s.sub}</div>
-          </div>
+      <section className="pf-container pf-stats" aria-label="Números">
+        {h.stats.map((s, i) => (
+          <Reveal className="pf-stat" key={s.label} delay={i * 70}>
+            <strong>{s.val}</strong>
+            <span>{s.label}</span>
+          </Reveal>
         ))}
       </section>
 
-      {/* ── SKILLS ── */}
-      <section className="skills-section">
-        <div className="section-header">
-          <span className="section-tag">What I Do</span>
-          <h2>Data meets engineering,<br />engineering meets impact.</h2>
-          <p>I work across the full analytics stack — from raw SQL to interactive dashboards, from ETL pipelines to user-facing web apps.</p>
-        </div>
-
-        <div className="skills-grid">
-          {skills.map((s, i) => (
-            <div className="skill-card" key={i}>
-              <div className="skill-icon">{s.icon}</div>
-              <h3>{s.title}</h3>
-              <p>{s.desc}</p>
+      {/* ── BEEIA / REBOOT ── */}
+      <section className="pf-section">
+        <div className="pf-container">
+          <Reveal className="pf-spotlight">
+            <figure className="pf-spotlight-photo">
+              <img src={beeiaPhoto} alt={h.beeia.caption} loading="lazy" />
+              <figcaption>{h.beeia.caption}</figcaption>
+            </figure>
+            <div className="pf-spotlight-body">
+              <span className="pf-tag">{h.beeia.tag}</span>
+              <h2>{h.beeia.title}</h2>
+              <p>{h.beeia.text}</p>
+              <blockquote>{h.beeia.quote}</blockquote>
+              <div className="pf-spotlight-numbers">
+                {h.beeia.numbers.map((n) => (
+                  <div key={n.label}>
+                    <strong>{n.val}</strong>
+                    <span>{n.label}</span>
+                  </div>
+                ))}
+              </div>
+              <a
+                href="https://github.com/Mayronmalaquias/tpotce-TCC"
+                target="_blank"
+                rel="noreferrer"
+                className="pf-link-arrow"
+              >
+                {h.beeia.cta} <FiArrowUpRight />
+              </a>
             </div>
-          ))}
+          </Reveal>
         </div>
       </section>
 
-      {/* ── TECH ── */}
-      <section className="tech-section">
-        <div className="section-header">
-          <span className="section-tag">Stack</span>
-          <h2>Tools I trust to get the job done.</h2>
-        </div>
-        <div className="tech-list">
-          {techStack.map((t, i) => (
-            <span key={i}>{t}</span>
-          ))}
-        </div>
-      </section>
-
-      {/* ── FEATURED CTA ── */}
-      <section className="featured-section">
-        <div className="featured-content">
-          <div className="featured-inner">
-            <span className="section-tag">Featured Work</span>
-            <h2>Real projects. Real data. Real results.</h2>
-            <p>
-              From a production real estate intelligence platform to hackathon tools
-              and cybersecurity dashboards — explore the work that reflects how I think
-              and build.
-            </p>
-            <Link to="/projects" className="btn-primary">Explore Projects →</Link>
-          </div>
-          <div className="featured-decoration">
-            <div className="deco-grid">
-              {Array.from({ length: 16 }).map((_, i) => (
-                <div className="deco-cell" key={i} />
-              ))}
-            </div>
+      {/* ── O QUE FAÇO ── */}
+      <section className="pf-section">
+        <div className="pf-container">
+          <SectionHeader tag={h.whatTag} title={h.whatTitle} />
+          <div className="pf-grid-4">
+            {h.what.map((w, i) => (
+              <Reveal className="pf-card pf-what" key={w.title} delay={i * 70}>
+                <div className="pf-what-icon">{whatIcons[i]}</div>
+                <h3>{w.title}</h3>
+                <p>{w.desc}</p>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-    </main>
+      {/* ── EXPERIÊNCIA ── */}
+      <section className="pf-section">
+        <div className="pf-container pf-split">
+          <div>
+            <SectionHeader tag={h.expTag} title={h.expTitle} />
+            <Link to="/about" className="pf-link-arrow">
+              {t.nav.about} <FiArrowRight />
+            </Link>
+          </div>
+          <div className="pf-exp-list">
+            {t.experience.map((e) => (
+              <Reveal key={e.role + e.period}>
+                <ExperienceItem item={{ ...e, bullets: e.bullets.slice(0, 3) }} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PROJETOS EM DESTAQUE ── */}
+      <section className="pf-section">
+        <div className="pf-container">
+          <div className="pf-row-between">
+            <SectionHeader tag={h.featuredTag} title={h.featuredTitle} />
+            <Link to="/projects" className="pf-link-arrow">
+              {t.common.allProjects} <FiArrowRight />
+            </Link>
+          </div>
+          <div className="pf-grid-2">
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={i * 80}>
+                <ProjectCard project={p} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section className="pf-section">
+        <div className="pf-container">
+          <Reveal className="pf-cta">
+            <div>
+              <h2>{h.ctaTitle}</h2>
+              <p>{h.ctaText}</p>
+            </div>
+            <div className="pf-actions">
+              <Link to="/contact" className="pf-btn pf-btn-primary">
+                {t.common.contactMe} <FiArrowRight />
+              </Link>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer" className="pf-btn pf-btn-ghost">
+                LinkedIn <FiArrowUpRight />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </Layout>
   );
 }
 

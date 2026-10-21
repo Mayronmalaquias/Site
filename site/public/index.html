@@ -3,24 +3,47 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#080808" />
+    <meta name="theme-color" content="#0a0b0d" />
     <meta
       name="description"
-      content="Mayron Malaquias — Data Analyst & Web Developer em Brasília. Especialista em análise de dados, BI, ETL e desenvolvimento web com React e Python."
+      content="Mayron Malaquias — Analista de Dados e Desenvolvedor Full Stack em Brasília. Plataformas de dados em produção, ETL, apps mobile, IA e cibersegurança."
     />
     <meta name="author" content="Mayron Malaquias" />
-    <meta property="og:title" content="Mayron Malaquias — Data Analyst & Web Developer" />
-    <meta property="og:description" content="Transformando dados em respostas claras. Portfólio de projetos em análise de dados, BI, automação e desenvolvimento web." />
+    <meta property="og:title" content="Mayron Malaquias — Analista de Dados & Desenvolvedor" />
+    <meta property="og:description" content="Transformo dados em decisões — e decisões em sistemas. Portfólio de projetos em dados, desenvolvimento, IA e segurança." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mirondev.com" />
-    <meta property="og:image" content="https://mirondev.com/maypic.jpeg" />
-    <meta property="og:image:alt" content="Mayron Malaquias — Data Analyst" />
+    <meta property="og:image" content="https://mirondev.com/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mayron Malaquias apresentando o BeeIA no REBOOT 2026, IESB" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Mayron Malaquias — Data Analyst & Web Developer" />
-    <meta name="twitter:image" content="https://mirondev.com/maypic.jpeg" />
+    <meta name="twitter:title" content="Mayron Malaquias — Analista de Dados & Desenvolvedor" />
+    <meta name="twitter:image" content="https://mirondev.com/og-image.jpg" />
     <link rel="icon" href="%PUBLIC_URL%/kindpng_41409.png" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/kindpng_41409.png" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Aplica tema e idioma salvos antes do React montar (evita piscar o tema errado)
+      (function () {
+        var theme, lang;
+        try {
+          theme = localStorage.getItem('pf-theme');
+          lang = localStorage.getItem('pf-lang');
+        } catch (e) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+        if (lang === 'en') document.documentElement.setAttribute('lang', 'en');
+      })();
+    </script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-3DKWFZETED"></script>
     <script>
@@ -29,7 +52,7 @@
       gtag('js', new Date());
       gtag('config', 'G-3DKWFZETED');
     </script>
-    <title>Mayron Malaquias — Data Analyst & Web Developer</title>
+    <title>Mayron Malaquias — Analista de Dados & Desenvolvedor</title>
   </head>
   <body>
     <noscript>Você precisa habilitar o JavaScript para acessar este site.</noscript>

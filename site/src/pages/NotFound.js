@@ -1,30 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import '../assets/css/styles.css';
+import { FiArrowLeft } from 'react-icons/fi';
+import Layout from '../components/Layout';
+import { usePrefs } from '../context/Preferences';
 
 function NotFound() {
+  const { t } = usePrefs();
   return (
-    <main className="notfound-page">
-      <nav className="home-navbar">
-        <div className="logo">
-          <span className="logo-dot" />
-          miron<span className="logo-accent">dev</span>
-        </div>
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-          <Link to="/projects">Projects</Link>
-          <Link to="/contact">Contact</Link>
-        </div>
-      </nav>
-
-      <section className="notfound-section">
-        <span className="notfound-code">404</span>
-        <h1>Página não encontrada.</h1>
-        <p>O endereço que você acessou não existe ou foi removido.</p>
-        <Link to="/" className="btn-primary">Voltar ao início →</Link>
+    <Layout title="404">
+      <section className="pf-notfound">
+        <span className="pf-notfound-code">404</span>
+        <h1>{t.notFound.title}</h1>
+        <p>{t.notFound.text}</p>
+        <Link to="/" className="pf-btn pf-btn-primary">
+          <FiArrowLeft /> {t.notFound.back}
+        </Link>
       </section>
-    </main>
+    </Layout>
   );
 }
 

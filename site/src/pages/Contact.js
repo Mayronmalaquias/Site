@@ -1,211 +1,140 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FaLinkedinIn, FaGithub, FaEnvelope, FaGlobe, FaDownload } from 'react-icons/fa';
-import cvBR from '../assets/pdf/Mayron Malaquias BR.pdf';
-import cvEN from '../assets/pdf/Mayron Malaquias EN.pdf';
-import '../assets/css/styles.css';
+import { FaGithub, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa';
+import { FiArrowUpRight, FiCheck, FiCopy, FiDownload, FiMail, FiSend } from 'react-icons/fi';
+import Layout, { Reveal, cvFiles } from '../components/Layout';
+import { usePrefs } from '../context/Preferences';
+import { profile } from '../i18n/content';
 
 function Contact() {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const { t } = usePrefs();
+  const c = t.contact;
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const contactLinks = [
-    {
-      title: 'LinkedIn',
-      value: 'linkedin.com/in/mayronn',
-      link: 'https://www.linkedin.com/in/mayronn/',
-      icon: <FaLinkedinIn />,
-      desc: 'Professional network',
-    },
-    {
-      title: 'GitHub',
-      value: 'github.com/Mayronmalaquias',
-      link: 'https://github.com/Mayronmalaquias',
-      icon: <FaGithub />,
-      desc: 'Code & open source',
-    },
-    {
-      title: 'Email',
-      value: 'mayron.malaquias.eng@gmail.com',
-      link: 'mailto:mayron.malaquias.eng@gmail.com',
-      icon: <FaEnvelope />,
-      desc: 'Direct contact',
-    },
-    {
-      title: 'Website',
-      value: 'mirondev.com',
-      link: 'https://mirondev.com',
-      icon: <FaGlobe />,
-      desc: 'Portfolio live',
-    },
+  const channels = [
+    { key: 'email', icon: <FiMail />, title: c.channels.email, value: profile.email, href: `mailto:${profile.email}` },
+    { key: 'whatsapp', icon: <FaWhatsapp />, title: c.channels.whatsapp, value: profile.phone, href: profile.whatsapp },
+    { key: 'linkedin', icon: <FaLinkedinIn />, title: c.channels.linkedin, value: 'in/mayronn', href: profile.linkedin },
+    { key: 'github', icon: <FaGithub />, title: c.channels.github, value: 'Mayronmalaquias', href: profile.github },
   ];
+
+  const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const subject = `Portfolio Contact — ${name}`;
-    const body = `Name: ${name}%0D%0AEmail: ${email}%0D%0A%0D%0AMessage:%0D%0A${message}`;
-    window.open(`mailto:mayron.malaquias.eng@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`);
+    const subject = `${c.subject} — ${form.name}`;
+    const body = `${c.name}: ${form.name}\n${c.email}: ${form.email}\n\n${form.message}`;
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent(true);
-    setName('');
-    setEmail('');
-    setMessage('');
+    setForm({ name: '', email: '', message: '' });
   };
 
-  const handleReset = () => setSent(false);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard bloqueado: o link mailto continua disponível */
+    }
+  };
 
   return (
-    <main className="contact-page">
-      <a href="#main-content" className="skip-link">Pular para o conteúdo</a>
-      <nav className="home-navbar">
-        <div className="logo">
-          <span className="logo-dot" />
-          miron<span className="logo-accent">dev</span>
-        </div>
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-          <Link to="/projects">Projects</Link>
-          <Link to="/contact" className="active">Contact</Link>
-        </div>
-      </nav>
-
-      {/* ── HERO ── */}
-      <section id="main-content" className="contact-hero">
-        <div className="contact-container">
-          <span className="contact-badge">Contact</span>
-          <h1>Let's work on something meaningful together.</h1>
-          <p>
-            Open to opportunities in data analysis, business intelligence, web development
-            and cybersecurity. Reach out for projects, collaborations or just to connect.
-          </p>
+    <Layout title={t.nav.contact}>
+      <section className="pf-page-hero">
+        <div className="pf-container">
+          <span className="pf-tag">{c.tag}</span>
+          <h1>{c.title}</h1>
+          <p className="pf-lead">{c.sub}</p>
         </div>
       </section>
 
-      {/* ── MAIN ── */}
-      <section className="contact-section">
-        <div className="contact-container contact-grid">
-
-          {/* ── LEFT ── */}
-          <div className="contact-info">
-            <div className="section-header" style={{ marginBottom: '32px' }}>
-              <span className="section-tag">Get in Touch</span>
-              <h2>Choose your preferred channel.</h2>
-              <p>I'm most responsive on LinkedIn and email — usually reply within 24h.</p>
+      <section className="pf-section pf-section-tight">
+        <div className="pf-container pf-contact-grid">
+          <div className="pf-contact-side">
+            <h2 className="pf-h3">{c.channelsTitle}</h2>
+            <div className="pf-channels">
+              {channels.map((ch, i) => (
+                <Reveal key={ch.key} delay={i * 60}>
+                  <a href={ch.href} target="_blank" rel="noreferrer" className={`pf-channel ch-${ch.key}`}>
+                    <span className="pf-channel-icon">{ch.icon}</span>
+                    <span className="pf-channel-text">
+                      <strong>{ch.title}</strong>
+                      <span>{ch.value}</span>
+                    </span>
+                    <FiArrowUpRight className="pf-channel-arrow" />
+                  </a>
+                </Reveal>
+              ))}
             </div>
 
-            <div className="contact-links">
-              {contactLinks.map((item, index) => (
-                <a
-                  href={item.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-link-card"
-                  key={index}
-                >
-                  <div className="contact-icon">{item.icon}</div>
-                  <div className="contact-link-text">
-                    <h3>{item.title}</h3>
-                    <p>{item.value}</p>
-                  </div>
-                  <span className="contact-link-arrow">↗</span>
+            <button type="button" className="pf-copy" onClick={copyEmail}>
+              {copied ? <FiCheck /> : <FiCopy />}
+              {copied ? c.copied : `${c.copy} ${profile.email}`}
+            </button>
+
+            <h2 className="pf-h3">{c.cvTitle}</h2>
+            <div className="pf-cv-row">
+              {[
+                { lang: 'pt', code: 'PT', title: c.cvPt, sub: c.cvPtSub },
+                { lang: 'en', code: 'EN', title: c.cvEn, sub: c.cvEnSub },
+              ].map((cv) => (
+                <a key={cv.lang} href={cvFiles[cv.lang].href} download={cvFiles[cv.lang].name} className="pf-cv">
+                  <span className="pf-cv-code">{cv.code}</span>
+                  <span className="pf-cv-text">
+                    <strong>{cv.title}</strong>
+                    <span>{cv.sub}</span>
+                  </span>
+                  <FiDownload />
                 </a>
               ))}
             </div>
 
-            {/* ── CV DOWNLOAD ── */}
-            <div className="cv-download">
-              <p className="cv-download-title">Resume</p>
-              <div className="cv-download-row">
-                <a
-                  href={cvBR}
-                  download="Mayron_Malaquias_BR.pdf"
-                  className="cv-card"
-                >
-                  <div className="cv-card-lang">PT</div>
-                  <div className="cv-card-info">
-                    <h3>Português</h3>
-                    <p>Versão brasileira</p>
-                  </div>
-                  <FaDownload className="cv-card-dl" />
-                </a>
-                <a
-                  href={cvEN}
-                  download="Mayron_Malaquias_EN.pdf"
-                  className="cv-card"
-                >
-                  <div className="cv-card-lang">EN</div>
-                  <div className="cv-card-info">
-                    <h3>English</h3>
-                    <p>European format</p>
-                  </div>
-                  <FaDownload className="cv-card-dl" />
-                </a>
-              </div>
-            </div>
-
-            <div className="contact-availability">
-              <div className="avail-dot" />
-              <span>Currently open to new projects and opportunities.</span>
-            </div>
+            <p className="pf-availability">
+              <span className="pf-pulse" />
+              {c.response}
+            </p>
           </div>
 
-          {/* ── FORM ── */}
-          <div className="contact-form-card">
-            <h2>Send a Message</h2>
-            <p className="form-sub">Fill in the form and I'll receive it directly in my inbox.</p>
+          <Reveal className="pf-card pf-form-card" delay={100}>
+            <h2 className="pf-h3">{c.formTitle}</h2>
+            <p className="pf-form-sub">{c.formSub}</p>
 
             {sent ? (
-              <div className="form-success">
-                <div className="success-icon">✓</div>
-                <h3>Message sent!</h3>
-                <p>Your email client opened with the message pre-filled. Thank you for reaching out.</p>
-                <button type="button" className="btn-secondary" style={{ marginTop: '16px' }} onClick={handleReset}>
-                  Send another message
+              <div className="pf-form-success" role="status">
+                <span className="pf-success-icon">
+                  <FiCheck />
+                </span>
+                <h3>{c.sentTitle}</h3>
+                <p>{c.sentText}</p>
+                <button type="button" className="pf-btn pf-btn-ghost" onClick={() => setSent(false)}>
+                  {c.again}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit}>
+              <form onSubmit={handleSubmit} className="pf-form">
                 <label>
-                  <span>Name</span>
-                  <input
-                    type="text"
-                    placeholder="Your full name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
+                  <span>{c.name}</span>
+                  <input type="text" placeholder={c.namePh} value={form.name} onChange={update('name')} required autoComplete="name" />
                 </label>
-
                 <label>
-                  <span>Email</span>
-                  <input
-                    type="email"
-                    placeholder="your@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
+                  <span>{c.email}</span>
+                  <input type="email" placeholder={c.emailPh} value={form.email} onChange={update('email')} required autoComplete="email" />
                 </label>
-
                 <label>
-                  <span>Message</span>
-                  <textarea
-                    placeholder="Tell me about your project or opportunity..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
-                  />
+                  <span>{c.message}</span>
+                  <textarea placeholder={c.messagePh} value={form.message} onChange={update('message')} required rows={6} />
                 </label>
-
-                <button type="submit">Send Message →</button>
+                <button type="submit" className="pf-btn pf-btn-primary pf-btn-block">
+                  <FiSend /> {c.send}
+                </button>
               </form>
             )}
-          </div>
+          </Reveal>
         </div>
       </section>
-    </main>
+    </Layout>
   );
 }
 
