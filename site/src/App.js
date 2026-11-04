@@ -9,6 +9,7 @@ import Projects from './pages/Projects';
 import Contact from './pages/Contact';
 import CalculadoraIESB from './pages/CalculadoraIESB';
 import Pelada from './pages/Pelada';
+import References from './pages/References';
 import NotFound from './pages/NotFound';
 
 // Volta ao topo a cada troca de página (sem isso o SPA mantém o scroll anterior)
@@ -33,6 +34,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/calculadora" element={<CalculadoraIESB />} />
             <Route path="/pelada" element={<Pelada />} />
+            <Route path="/referencias" element={<References />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

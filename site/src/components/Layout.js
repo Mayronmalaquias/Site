@@ -174,6 +174,7 @@ function Footer() {
             <h4>{t.footer.tools}</h4>
             <Link to="/calculadora">{t.footer.calc}</Link>
             <Link to="/pelada">{t.footer.pelada}</Link>
+            <Link to="/referencias">{t.footer.refs}</Link>
           </div>
         </div>
       </div>

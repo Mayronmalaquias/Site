@@ -32,6 +32,7 @@ const pt = {
     tools: 'Ferramentas',
     calc: 'Calculadora IESB',
     pelada: 'Fut dos Crias',
+    refs: 'Referências do TCC',
     rights: 'Feito com React em Brasília.',
   },
   common: {
@@ -196,6 +197,7 @@ const pt = {
     tools: [
       { title: 'Calculadora IESB', desc: 'Calcula a média final e quanto falta na A2 ou na P3 para passar.', to: '/calculadora' },
       { title: 'Fut dos Crias', desc: 'Organiza a pelada: sorteio de times, fila, placar e estatísticas.', to: '/pelada' },
+      { title: 'Referências do BeeIA', desc: 'Todas as referências do TCC com resumo, relação com o projeto e onde aparecem no código.', to: '/referencias' },
     ],
     items: [
       {
@@ -365,6 +367,7 @@ const en = {
     tools: 'Tools',
     calc: 'IESB Grade Calculator',
     pelada: 'Fut dos Crias',
+    refs: 'Thesis references',
     rights: 'Built with React in Brasília.',
   },
   common: {
@@ -529,6 +532,7 @@ const en = {
     tools: [
       { title: 'IESB Grade Calculator', desc: 'Computes your final average and what you need on the A2 or P3 exam.', to: '/calculadora' },
       { title: 'Fut dos Crias', desc: 'Runs our pickup soccer games: team draw, queue, score and stats.', to: '/pelada' },
+      { title: 'BeeIA references', desc: 'Every thesis reference with a summary, its link to the project and where it shows up in the code.', to: '/referencias' },
     ],
     items: [
       {
