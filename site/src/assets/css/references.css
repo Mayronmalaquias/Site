@@ -57,6 +57,32 @@
   line-height: 1.45;
 }
 
+.pf-refs-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--pf-border-strong);
+}
+.pf-refs-numbers strong {
+  display: block;
+  font-family: var(--pf-font-d);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--pf-text);
+}
+.pf-refs-numbers span {
+  display: block;
+  margin-top: 4px;
+  color: var(--pf-text-3);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .pf-refs-stats {
   margin-top: 0;
 }
@@ -218,8 +244,13 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.pf-ref-src {
+.pf-ref-cites {
   margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pf-ref-src {
   font-family: var(--pf-font-m);
   font-size: 0.7rem;
   color: var(--pf-text-3);
@@ -464,6 +495,9 @@
   .pf-refs-work dl {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+  .pf-refs-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pf-refs-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));

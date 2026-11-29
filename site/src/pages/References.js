@@ -19,9 +19,12 @@ import { usePrefs } from '../context/Preferences';
 import { references, refsUi, tcc } from '../i18n/references';
 import '../assets/css/references.css';
 
-const TOPICS = ['all', 'honeypots', 'ml', 'deep', 'eval', 'networks', 'data', 'tools'];
-const SOURCES = ['all', 'article', 'banner', 'extra', 'tool'];
-const GROUPS = ['article', 'banner', 'extra', 'tool'];
+const TOPICS = ['all', 'honeypots', 'ml', 'deep', 'llm', 'eval', 'cti', 'networks', 'data', 'tools'];
+// Filtro de origem: onde a obra é citada (artigo, banner) ou complementar (nenhum dos dois).
+const SOURCES = ['all', 'article', 'banner', 'extra'];
+const GROUPS = ['article', 'methods', 'tool', 'extra'];
+
+const matchesSource = (r, s) => (s === 'extra' ? r.cited.length === 0 : r.cited.includes(s));
 
 // Numeração fixa (01, 02…) para a referência não mudar de número ao filtrar.
 const numbered = references.map((r, i) => ({ ...r, n: String(i + 1).padStart(2, '0') }));
@@ -80,7 +83,13 @@ function RefCard({ item, ui, lang }) {
         <div className="pf-ref-top">
           <span className="pf-pill">{ui.kinds[item.kind]}</span>
           {item.year && <span className="pf-ref-year-inline">{item.year}</span>}
-          <span className={`pf-ref-src src-${item.source}`}>{ui.sources[item.source]}</span>
+          <span className="pf-ref-cites">
+            {(item.cited.length ? item.cited : ['extra']).map((c) => (
+              <span key={c} className={`pf-ref-src src-${c}`}>
+                {ui.cites[c]}
+              </span>
+            ))}
+          </span>
         </div>
 
         <h3>{item.title}</h3>
@@ -148,6 +157,9 @@ function References() {
     GROUPS.forEach((g) => {
       c[g] = references.filter((r) => r.source === g).length;
     });
+    SOURCES.slice(1).forEach((s) => {
+      c[`cited-${s}`] = references.filter((r) => matchesSource(r, s)).length;
+    });
     return c;
   }, []);
 
@@ -155,7 +167,7 @@ function References() {
     const q = normalize(query.trim());
     return numbered.filter((r) => {
       if (topic !== 'all' && !r.topics.includes(topic)) return false;
-      if (source !== 'all' && r.source !== source) return false;
+      if (source !== 'all' && !matchesSource(r, source)) return false;
       if (!q) return true;
       const text = r[lang];
       const hay = normalize(
@@ -201,6 +213,14 @@ function References() {
                 <dd>{tcc.school.replace('Centro Universitário IESB — ', '')}</dd>
               </div>
             </dl>
+            <ul className="pf-refs-numbers">
+              {tcc.numbers.map((n) => (
+                <li key={n.pt}>
+                  <strong>{lang === 'pt' ? n.val : n.valEn}</strong>
+                  <span>{n[lang]}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="pf-actions">
@@ -220,9 +240,9 @@ function References() {
       <section className="pf-section pf-section-tight">
         <div className="pf-container">
           <div className="pf-stats pf-refs-stats">
-            {['total', ...GROUPS.slice(0, 3)].map((k) => (
+            {['total', ...SOURCES.slice(1)].map((k) => (
               <div className="pf-stat" key={k}>
-                <strong>{counts[k]}</strong>
+                <strong>{k === 'total' ? counts.total : counts[`cited-${k}`]}</strong>
                 <span>{ui.stats[k]}</span>
               </div>
             ))}
