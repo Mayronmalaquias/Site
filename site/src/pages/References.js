@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  FiActivity,
   FiArrowRight,
   FiArrowUpRight,
   FiBookOpen,
@@ -227,6 +228,9 @@ function References() {
             <a href={tcc.pdf} className="pf-btn pf-btn-primary" target="_blank" rel="noreferrer">
               <FiDownload /> {ui.pdf}
             </a>
+            <Link to="/beeia" className="pf-btn pf-btn-ghost">
+              <FiActivity /> {ui.inside}
+            </Link>
             <a href={tcc.repo} className="pf-btn pf-btn-ghost" target="_blank" rel="noreferrer">
               <FiGithub /> {ui.repo}
             </a>

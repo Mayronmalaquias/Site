@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import { PreferencesProvider } from './context/Preferences';
 
@@ -11,6 +11,9 @@ import CalculadoraIESB from './pages/CalculadoraIESB';
 import Pelada from './pages/Pelada';
 import References from './pages/References';
 import NotFound from './pages/NotFound';
+
+// Página pesada (KaTeX + fontes): carregada só quando alguém abre /beeia.
+const BeeiaInside = lazy(() => import('./pages/BeeiaInside'));
 
 // Volta ao topo a cada troca de página (sem isso o SPA mantém o scroll anterior)
 function ScrollToTop() {
@@ -35,6 +38,14 @@ function App() {
             <Route path="/calculadora" element={<CalculadoraIESB />} />
             <Route path="/pelada" element={<Pelada />} />
             <Route path="/referencias" element={<References />} />
+            <Route
+              path="/beeia"
+              element={
+                <Suspense fallback={null}>
+                  <BeeiaInside />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>

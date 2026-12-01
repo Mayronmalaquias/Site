@@ -933,6 +933,37 @@ export const references = [
 
   // ─── Leituras complementares ──────────────────────────────
   {
+    id: 'cohen',
+    source: 'extra',
+    cited: [],
+    kind: 'article',
+    topics: ['eval'],
+    year: 1960,
+    authors: 'Jacob Cohen',
+    title: 'A Coefficient of Agreement for Nominal Scales',
+    venue: 'Educational and Psychological Measurement, v. 20, n. 1, p. 37–46',
+    url: 'https://doi.org/10.1177/001316446002000104',
+    doi: '10.1177/001316446002000104',
+    abnt:
+      'COHEN, Jacob. A coefficient of agreement for nominal scales. Educational and Psychological Measurement, v. 20, n. 1, p. 37-46, 1960. DOI: 10.1177/001316446002000104.',
+    pt: {
+      summary:
+        'Define o kappa, que mede quanto dois avaliadores concordam além do que concordariam por acaso: κ = (pₒ − pₑ)/(1 − pₑ).',
+      relation:
+        'É a medida usada para saber se o gabarito humano do BeeIA é confiável: κ = 0,82 no Cowrie (forte) e 0,29 no Dionaea (fraca).',
+      usage:
+        'Apuração da revisão cega de 200 sessões (data_pipeline/avaliar_amostra.py). Fórmula e números explicados em mirondev.com/beeia, seção 8.',
+    },
+    en: {
+      summary:
+        'Defines kappa, which measures how much two raters agree beyond what chance alone would produce: κ = (pₒ − pₑ)/(1 − pₑ).',
+      relation:
+        "The measure used to tell whether BeeIA's human gold standard is reliable: κ = 0.82 for Cowrie (strong) and 0.29 for Dionaea (weak).",
+      usage:
+        'Scoring of the blind review of 200 sessions (data_pipeline/avaliar_amostra.py). Formula and numbers explained at mirondev.com/beeia, section 8.',
+    },
+  },
+  {
     id: 'tobin',
     source: 'extra',
     cited: [],
@@ -1035,6 +1066,7 @@ export const refsUi = {
     pdf: 'Baixar caderno (PDF)',
     repo: 'Repositório',
     project: 'Ver projeto',
+    inside: 'Cálculos e resultados',
     stats: { total: 'referências', article: 'no artigo', banner: 'no banner', extra: 'complementares' },
     search: 'Buscar por título, autor ou assunto…',
     searchLabel: 'Buscar referência',
@@ -1109,6 +1141,7 @@ export const refsUi = {
     pdf: 'Download booklet (PDF)',
     repo: 'Repository',
     project: 'See project',
+    inside: 'Math and results',
     stats: { total: 'references', article: 'in the paper', banner: 'on the banner', extra: 'further reading' },
     search: 'Search by title, author or topic…',
     searchLabel: 'Search references',
