@@ -133,17 +133,72 @@
   color: var(--pf-text);
 }
 
-/* fórmula em destaque */
+/* fórmula em destaque. Fórmula mais larga que a tela rola dentro da caixa; as
+   sombras nas bordas (fundo "local" × "scroll") só aparecem quando há mais
+   fórmula para aquele lado, indicando que dá para arrastar. */
 .pf-bx-eq {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 14px 16px;
   border-radius: var(--pf-r-md);
-  background: var(--pf-surface-2);
   color: var(--pf-text);
+  background:
+    linear-gradient(to right, var(--pf-surface-2) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--pf-surface-2) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, var(--pf-border-strong), transparent) left center / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, var(--pf-border-strong), transparent) right center / 14px 100% no-repeat scroll,
+    var(--pf-surface-2);
+  -webkit-overflow-scrolling: touch;
 }
 .pf-bx-eq .katex-display {
   margin: 0;
+}
+.pf-bx-eqwrap {
+  border-radius: var(--pf-r-md);
+  background: var(--pf-surface-2);
+}
+.pf-bx-eqwrap > .pf-bx-eq {
+  border-radius: var(--pf-r-md) var(--pf-r-md) 0 0;
+}
+/* legenda "onde": símbolo à esquerda, significado à direita */
+.pf-bx-vars {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 16px 14px;
+  border-top: 1px dashed var(--pf-border-strong);
+}
+.pf-bx-vars > span {
+  font-family: var(--pf-font-m);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pf-text-3);
+}
+.pf-bx-vars > div {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) minmax(0, 1fr);
+  gap: 14px;
+  align-items: baseline;
+}
+.pf-bx-vars dt {
+  text-align: right;
+  white-space: nowrap;
+}
+.pf-bx-vars dd {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pf-text-2);
+}
+@media (max-width: 640px) {
+  .pf-bx-vars > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .pf-bx-vars dt {
+    text-align: left;
+  }
 }
 .pf-bx-block .katex {
   color: var(--pf-text);
@@ -214,6 +269,15 @@
   border-bottom: 1px solid var(--pf-border);
   white-space: nowrap;
 }
+/* texto corrido quebra linha; números e nomes de feature não */
+.pf-bx-table td {
+  white-space: normal;
+  min-width: 110px;
+}
+.pf-bx-table td:first-child code,
+.pf-bx-table td.num {
+  white-space: nowrap;
+}
 .pf-bx-table th {
   font-family: var(--pf-font-m);
   font-size: 0.72rem;
@@ -274,7 +338,8 @@
 }
 
 /* ─── PIPELINE ───────────────────────────────────────────── */
-.pf-bx-flow {
+/* seletor composto para vencer o ".pf-bx-block ol" (que vira lista flex com recuo) */
+.pf-bx-block ol.pf-bx-flow {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
@@ -430,13 +495,20 @@
     border-radius: 999px;
     padding: 4px 10px;
   }
-  .pf-bx-flow {
+  .pf-bx-block ol.pf-bx-flow {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
   .pf-bx-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* fórmulas um pouco menores no celular: cabem mais sem rolar */
+  .pf-bx-eq .katex-display > .katex {
+    font-size: 0.92em;
+  }
+  .pf-bx-eq {
+    padding: 12px 12px;
   }
   .pf-bx-block {
     padding: 18px 16px;

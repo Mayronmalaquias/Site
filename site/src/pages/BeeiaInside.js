@@ -21,9 +21,27 @@ function M({ t }) {
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function Eq({ t }) {
+// Fórmula em destaque. `w` é a legenda "onde": lista de [símbolo em TeX, significado],
+// para cada variável ser explicada logo abaixo da fórmula.
+function Eq({ t, w }) {
   const html = useMemo(() => katex.renderToString(t, { throwOnError: false, displayMode: true }), [t]);
-  return <div className="pf-bx-eq" dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!w) return <div className="pf-bx-eq" dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div className="pf-bx-eqwrap">
+      <div className="pf-bx-eq" dangerouslySetInnerHTML={{ __html: html }} />
+      <dl className="pf-bx-vars">
+        <span>onde</span>
+        {w.map(([sym, desc]) => (
+          <div key={sym}>
+            <dt>
+              <M t={sym} />
+            </dt>
+            <dd>{desc}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 function Note({ kind = 'example', label, children }) {
@@ -296,7 +314,17 @@ function BeeiaInside() {
                     <strong>Painel</strong>Classe, confiança, mapa e relatório do LLM em menos de 2 s.
                   </li>
                 </ol>
-                <Eq t={T`\hat{y} \;=\; \arg\max_{k \in \{1,\dots,K\}} \; p_k(\mathbf{x}), \qquad \text{confiança} \;=\; \max_k \, p_k(\mathbf{x}), \qquad \mathbf{x} = \varphi(\text{sessão})`} />
+                <Eq t={T`\begin{gathered} \mathbf{x} = \varphi(\text{sessão}) \\ \hat{y} \;=\; \arg\max_{k \in \{1,\dots,K\}} \; p_k(\mathbf{x}) \\ \text{confiança} \;=\; \max_k \, p_k(\mathbf{x}) \end{gathered}`}
+                  w={[
+                    [T`\mathbf{x}`, 'vetor de features da sessão: a lista de números que descreve o comportamento do atacante (13 números no Cowrie, 7 no Dionaea)'],
+                    [T`\varphi`, 'função de extração: lê os eventos brutos da sessão e devolve o vetor x (seção 2)'],
+                    [T`K`, 'número de classes de ataque possíveis (4 no Cowrie, 6 no Dionaea)'],
+                    [T`k`, 'índice de uma classe, de 1 a K (por exemplo, k = 1 pode ser força bruta)'],
+                    [T`p_k(\mathbf{x})`, 'probabilidade, dada pelo modelo, de a sessão x ser da classe k; as K probabilidades somam 1'],
+                    [T`\arg\max_k`, 'o valor de k que torna p_k o maior possível, ou seja, a classe mais provável'],
+                    [T`\hat{y}`, 'classe prevista pelo modelo (o “chapéu” indica que é uma estimativa, não o rótulo verdadeiro)'],
+                  ]}
+                />
                 <p>
                   Aqui <M t={T`\Delta^K = \{\mathbf{p} \in \mathbb{R}^K : p_k \ge 0,\ \sum_k p_k = 1\}`} /> é o simplex das
                   distribuições de probabilidade sobre <M t="K" /> classes (<M t="K=4" /> no Cowrie, <M t="K=6" /> no Dionaea).
@@ -329,9 +357,21 @@ function BeeiaInside() {
                   t={T`\begin{aligned}
 D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
 \Delta_i &= t_{i+1} - t_i, \quad i = 1,\dots,n-1 \\
-\bar{\Delta} &= \frac{1}{n-1}\sum_{i=1}^{n-1} \Delta_i, \qquad \Delta_{\min} = \min_i \Delta_i \qquad (\text{ambos } 0 \text{ se } n < 2) \\
-\text{taxa} &= \frac{60\,c}{D} \ \text{comandos/min} \qquad (0 \text{ se } D = 0)
+\bar{\Delta} &= \frac{1}{n-1}\sum_{i=1}^{n-1} \Delta_i \quad (0 \text{ se } n < 2) \\
+\Delta_{\min} &= \min_i \Delta_i \quad (0 \text{ se } n < 2) \\
+\text{taxa} &= \frac{60\,c}{D} \quad (0 \text{ se } D = 0)
 \end{aligned}`}
+                  w={[
+                    [T`t_{\text{con}},\ t_{\text{fim}}`, 'instantes em que a conexão abriu e fechou (registrados pelo Cowrie)'],
+                    [T`D`, 'duração da sessão, em segundos'],
+                    [T`n`, 'número de tentativas de login que falharam'],
+                    [T`t_i`, 'instante da i-ésima tentativa de login, em milissegundos, em ordem crescente'],
+                    [T`\Delta_i`, 'tempo entre a tentativa i e a seguinte (há n − 1 intervalos para n tentativas)'],
+                    [T`\bar{\Delta}`, 'média dos intervalos (a barra indica média)'],
+                    [T`\Delta_{\min}`, 'menor intervalo entre duas tentativas seguidas'],
+                    [T`c`, 'número de comandos digitados no shell falso'],
+                    [T`\text{taxa}`, 'comandos por minuto: c comandos em D segundos, multiplicado por 60'],
+                  ]}
                 />
               </Block>
 
@@ -368,7 +408,9 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               <Block title="As 7 features do Dionaea (modelo treinado com tráfego real)">
                 <p>
                   O Dionaea não tem o conceito de sessão: cada conexão TCP é isolada. O BeeIA agrupa as conexões de um mesmo IP numa
-                  janela de atividade, encerrada por inatividade. Com os instantes de conexão <M t={T`\tau_1 < \dots < \tau_m`} />:
+                  janela de atividade, encerrada por inatividade. Sejam <M t="m" /> o número de conexões do IP na janela e{' '}
+                  <M t={T`\tau_1 < \dots < \tau_m`} /> os instantes de cada conexão (<M t={T`\tau`} /> é a letra grega “tau”, usada
+                  aqui só para não confundir com os <M t="t_i" /> do Cowrie):
                 </p>
                 <Table
                   head={['Feature', 'Cálculo']}
@@ -394,7 +436,17 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               intro="As features vivem em escalas muito diferentes: flags valem 0 ou 1, e a contagem de logins chega a 299 no dado sintético. Isso importa para qualquer modelo que mede distância."
             >
               <Block>
-                <Eq t={T`z_j = \frac{x_j - \mu_j}{\sigma_j}, \qquad \mu_j = \frac{1}{N}\sum_{i=1}^N x_{ij}, \qquad \sigma_j = \sqrt{\frac{1}{N}\sum_{i=1}^N (x_{ij}-\mu_j)^2}`} />
+                <Eq t={T`\begin{gathered} z_j = \frac{x_j - \mu_j}{\sigma_j} \\[4pt] \mu_j = \frac{1}{N}\sum_{i=1}^N x_{ij}, \qquad \sigma_j = \sqrt{\frac{1}{N}\sum_{i=1}^N (x_{ij}-\mu_j)^2} \end{gathered}`}
+                  w={[
+                    [T`N`, 'número de sessões no conjunto de treino'],
+                    [T`i`, 'índice da sessão (linha da tabela), de 1 a N'],
+                    [T`j`, 'índice da feature (coluna da tabela), de 1 a 13 no Cowrie'],
+                    [T`x_{ij}`, 'valor da feature j na sessão i, na escala original (ex.: 120 tentativas de login)'],
+                    [T`\mu_j`, 'média da feature j no treino'],
+                    [T`\sigma_j`, 'desvio padrão da feature j no treino: o quanto os valores se afastam da média, em média'],
+                    [T`z_j`, 'valor normalizado: quantos desvios padrão a sessão está acima (z > 0) ou abaixo (z < 0) da média'],
+                  ]}
+                />
                 <p>
                   Depois disso, toda feature tem média 0 e desvio 1 no treino (o <code>StandardScaler</code> do scikit-learn). Média e
                   desvio são calculados só no conjunto de treino e reaplicados no teste.
@@ -404,7 +456,13 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                     Duas sessões diferem em <code>login_attempt_count</code> (120 contra 60) e em <code>has_reverse_shell</code> (1
                     contra 0). Sem normalizar, a distância euclidiana ao quadrado é
                   </p>
-                  <Eq t={T`\|\mathbf{x}-\mathbf{x}'\|^2 = 60^2 + 1^2 = 3601,`} />
+                  <Eq
+                    t={T`\|\mathbf{x}-\mathbf{x}'\|^2 = \sum_{j=1}^{13}(x_j - x'_j)^2 = 60^2 + 1^2 = 3601,`}
+                    w={[
+                      [T`\mathbf{x},\ \mathbf{x}'`, 'as duas sessões comparadas'],
+                      [T`\|\mathbf{x}-\mathbf{x}'\|`, 'distância euclidiana entre elas (o Pitágoras em 13 dimensões); só as duas features que diferem contribuem'],
+                    ]}
+                  />
                   <p>
                     e o reverse shell, que é o sinal mais grave, responde por <M t={T`1/3601 \approx 0{,}03\%`} /> da distância.
                     Exemplo ilustrativo.
@@ -428,7 +486,16 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               intro="Uma árvore faz perguntas do tipo “x_j ≤ s?” e, em cada folha, devolve a proporção de cada classe. O Random Forest é a média de 300 árvores diferentes."
             >
               <Block title="A árvore é uma função constante por partes">
-                <Eq t={T`T(\mathbf{x}) \;=\; \sum_{m=1}^{M} \mathbf{c}_m \,\mathbf{1}[\mathbf{x} \in R_m]`} />
+                <Eq
+                  t={T`T(\mathbf{x}) \;=\; \sum_{m=1}^{M} \mathbf{c}_m \,\mathbf{1}[\mathbf{x} \in R_m]`}
+                  w={[
+                    [T`T(\mathbf{x})`, 'resposta da árvore para a sessão x: um vetor com uma probabilidade por classe'],
+                    [T`M`, 'número de folhas da árvore (as “caixas” finais)'],
+                    [T`R_m`, 'região do espaço correspondente à folha m, definida pela sequência de perguntas “x_j ≤ s?” até ela'],
+                    [T`\mathbf{1}[\mathbf{x} \in R_m]`, 'indicadora: vale 1 se a sessão cai na folha m e 0 nas outras; por isso só um termo da soma sobrevive'],
+                    [T`\mathbf{c}_m`, 'proporção de cada classe entre as sessões de treino que caíram na folha m'],
+                  ]}
+                />
                 <p>
                   As regiões <M t="R_m" /> são caixas retangulares do <M t={T`\mathbb{R}^{13}`} /> (cortes paralelos aos eixos) e{' '}
                   <M t={T`\mathbf{c}_m \in \Delta^K`} /> é a proporção de cada classe entre as sessões de treino que caíram ali.
@@ -438,14 +505,32 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               </Block>
 
               <Block title="Como a árvore escolhe o corte: impureza de Gini">
-                <Eq t={T`G(S) = 1 - \sum_{k=1}^{K} p_k^2, \qquad p_k = \frac{|\{i \in S : y_i = k\}|}{|S|}`} />
+                <Eq
+                  t={T`G(S) = 1 - \sum_{k=1}^{K} p_k^2, \qquad p_k = \frac{|\{i \in S : y_i = k\}|}{|S|}`}
+                  w={[
+                    [T`S`, 'conjunto de sessões de treino que chegaram a um nó da árvore'],
+                    [T`|S|`, 'quantidade de sessões em S (as barras verticais indicam “tamanho do conjunto”)'],
+                    [T`y_i`, 'rótulo verdadeiro da sessão i'],
+                    [T`p_k`, 'fração das sessões do nó que são da classe k'],
+                    [T`G(S)`, 'impureza de Gini do nó: 0 se todas as sessões são da mesma classe, maior quanto mais misturado'],
+                  ]}
+                />
                 <p>
                   <M t="G" /> é a probabilidade de errar ao sortear um rótulo segundo as proporções do nó: vale 0 num nó puro e{' '}
                   <M t={T`1 - 1/K`} /> com classes equilibradas. Para cada feature <M t="j" /> e limiar <M t="s" />, o nó{' '}
                   <M t="S" /> se divide em <M t={T`S_E = \{x_j \le s\}`} /> e <M t={T`S_D = \{x_j > s\}`} />, e a árvore escolhe o
                   par que maximiza o ganho:
                 </p>
-                <Eq t={T`\Delta G(j,s) = G(S) - \frac{|S_E|}{|S|}\,G(S_E) - \frac{|S_D|}{|S|}\,G(S_D)`} />
+                <Eq
+                  t={T`\Delta G(j,s) = G(S) - \frac{|S_E|}{|S|}\,G(S_E) - \frac{|S_D|}{|S|}\,G(S_D)`}
+                  w={[
+                    [T`j`, 'feature usada na pergunta (ex.: login_success)'],
+                    [T`s`, 'limiar da pergunta (ex.: 0,5); a árvore testa todos os limiares possíveis'],
+                    [T`S_E,\ S_D`, 'sessões que vão para a esquerda (x_j ≤ s) e para a direita (x_j > s)'],
+                    [T`|S_E|/|S|`, 'peso de cada filho: a fração das sessões que foi para ele'],
+                    [T`\Delta G`, 'ganho: quanto a impureza caiu com o corte; a árvore fica com o par (j, s) de maior ganho'],
+                  ]}
+                />
                 <Note>
                   <p>Um nó com 100 sessões: 50 de força bruta e 50 de reconhecimento.</p>
                   <Eq t={T`G(S) = 1 - (0{,}5^2 + 0{,}5^2) = 0{,}5`} />
@@ -464,19 +549,41 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   <M t={T`\lfloor\sqrt{13}\rfloor = 3`} /> no Cowrie e <M t={T`\lfloor\sqrt{7}\rfloor = 2`} /> no Dionaea. A
                   probabilidade final é a média:
                 </p>
-                <Eq t={T`p_k(\mathbf{x}) = \frac{1}{B}\sum_{b=1}^{B} p_k^{(b)}(\mathbf{x})`} />
+                <Eq
+                  t={T`p_k(\mathbf{x}) = \frac{1}{B}\sum_{b=1}^{B} p_k^{(b)}(\mathbf{x})`}
+                  w={[
+                    [T`B`, 'número de árvores da floresta (300 no BeeIA)'],
+                    [T`b`, 'índice da árvore, de 1 a B'],
+                    [T`p_k^{(b)}(\mathbf{x})`, 'probabilidade da classe k segundo a árvore b (o índice entre parênteses não é expoente)'],
+                    [T`p_k(\mathbf{x})`, 'probabilidade final da floresta: a média das B árvores'],
+                  ]}
+                />
                 <Note kind="calc">
                   <p>
                     <strong>Quantas sessões ficam fora de cada árvore?</strong> A chance de uma sessão nunca ser sorteada em{' '}
                     <M t="N" /> sorteios é
                   </p>
-                  <Eq t={T`\left(1 - \frac{1}{N}\right)^{N} \xrightarrow[N\to\infty]{} e^{-1} \approx 0{,}368,`} />
+                  <Eq
+                    t={T`\left(1 - \frac{1}{N}\right)^{N} \xrightarrow[N\to\infty]{} e^{-1} \approx 0{,}368,`}
+                    w={[
+                      [T`N`, 'número de sessões de treino, que é também o número de sorteios do bootstrap'],
+                      [T`1 - \tfrac{1}{N}`, 'chance de uma sessão específica não sair em um sorteio'],
+                      [T`e`, 'número de Euler (≈ 2,718), base do logaritmo natural'],
+                    ]}
+                  />
                   <p>o limite fundamental. Com <M t="N = 1600" /> sessões de treino, cerca de 36,8% ficam fora de cada árvore.</p>
                   <p>
                     <strong>Por que a média ajuda?</strong> Se cada árvore tem variância <M t={T`\sigma^2`} /> e duas árvores têm
                     correlação <M t={T`\rho`} />, a variância da média é
                   </p>
-                  <Eq t={T`\operatorname{Var}\!\left(\frac{1}{B}\sum_b T_b\right) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 \;\xrightarrow[B\to\infty]{}\; \rho\,\sigma^2.`} />
+                  <Eq t={T`\begin{gathered} \operatorname{Var}\!\left(\frac{1}{B}\sum_b T_b\right) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 \\[4pt] \xrightarrow[B\to\infty]{}\; \rho\,\sigma^2 \end{gathered}`}
+                    w={[
+                      [T`T_b`, 'resposta da árvore b, vista como variável aleatória (depende do sorteio do bootstrap)'],
+                      [T`\sigma^2`, 'variância da resposta de uma árvore sozinha: o quanto ela muda de um sorteio para outro'],
+                      [T`\rho`, 'correlação entre duas árvores (de 0 a 1): o quanto elas erram juntas'],
+                      [T`B`, 'número de árvores'],
+                    ]}
+                  />
                   <p>
                     Mais árvores eliminam a segunda parcela; sortear features por corte diminui <M t={T`\rho`} />. Com{' '}
                     <M t="B=300" />, a segunda parcela já é desprezível.
@@ -487,7 +594,9 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                     Parâmetros: <code>n_estimators=300</code>, <code>max_features="sqrt"</code>, árvores sem limite de
                     profundidade. Confiança 0,64 quer dizer que, em média, as 300 árvores dão 64% de probabilidade à classe
                     escolhida. No Dionaea real, <code>class_weight="balanced"</code> dá a cada classe peso{' '}
-                    <M t={T`w_k = N/(K\,N_k)`} />, para a classe de 86% não dominar o critério de Gini.
+                    <M t={T`w_k = N/(K\,N_k)`} />, em que <M t="N" /> é o total de sessões, <M t="K" /> o número de classes e{' '}
+                    <M t="N_k" /> as sessões da classe <M t="k" />: classes raras ganham peso maior, para a classe de 86% não
+                    dominar o critério de Gini.
                   </p>
                 </Note>
               </Block>
@@ -507,7 +616,16 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   minimizar <M t={T`\|\mathbf{w}\|^2`} />, aceitando folgas <M t={T`\xi_i`} /> com custo <M t="C" />:
                 </p>
                 <Eq
-                  t={T`\min_{\mathbf{w},b,\boldsymbol{\xi}} \ \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{N}\xi_i \quad \text{sujeito a} \quad y_i\big(\mathbf{w}\cdot\varphi(\mathbf{x}_i)+b\big) \ge 1-\xi_i,\ \ \xi_i \ge 0`}
+                  t={T`\begin{gathered} \min_{\mathbf{w},b,\boldsymbol{\xi}} \ \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^{N}\xi_i \\[4pt] \text{sujeito a} \quad y_i\big(\mathbf{w}\cdot\varphi(\mathbf{x}_i)+b\big) \ge 1-\xi_i, \quad \xi_i \ge 0 \end{gathered}`}
+                  w={[
+                    [T`y_i`, 'rótulo da sessão i, codificado como +1 (uma classe) ou −1 (a outra)'],
+                    [T`\varphi(\mathbf{x}_i)`, 'a sessão levada a um espaço de dimensão maior, onde as classes ficam mais fáceis de separar (nunca é calculado explicitamente; ver kernel)'],
+                    [T`\mathbf{w}`, 'vetor normal ao hiperplano: define a direção da fronteira'],
+                    [T`b`, 'deslocamento (viés): posiciona a fronteira'],
+                    [T`\|\mathbf{w}\|`, 'norma (comprimento) de w; a margem é 2/‖w‖, então w pequeno significa margem grande'],
+                    [T`\xi_i`, 'folga da sessão i (letra grega “csi”): 0 se ela está do lado certo com folga, positiva se invade a margem ou cai do lado errado'],
+                    [T`C`, 'custo de cada folga: C grande pune erros no treino; C pequeno aceita erros em troca de margem maior (C = 10 no BeeIA)'],
+                  ]}
                 />
                 <Note kind="calc">
                   <p>
@@ -516,7 +634,11 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                     produtos internos:
                   </p>
                   <Eq
-                    t={T`\max_{\boldsymbol{\alpha}} \ \sum_i \alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i\alpha_j y_i y_j K(\mathbf{x}_i,\mathbf{x}_j) \quad \text{com} \quad 0 \le \alpha_i \le C,\ \ \sum_i \alpha_i y_i = 0`}
+                    t={T`\begin{gathered} \max_{\boldsymbol{\alpha}} \ \sum_i \alpha_i - \frac{1}{2}\sum_{i,j}\alpha_i\alpha_j y_i y_j K(\mathbf{x}_i,\mathbf{x}_j) \\[4pt] \text{com} \quad 0 \le \alpha_i \le C, \quad \sum_i \alpha_i y_i = 0 \end{gathered}`}
+                    w={[
+                      [T`\alpha_i`, 'multiplicador de Lagrange da restrição da sessão i; vira a incógnita do problema'],
+                      [T`K(\mathbf{x}_i,\mathbf{x}_j)`, 'kernel: produto interno φ(x_i)·φ(x_j) calculado direto, sem montar φ (o “truque do kernel”)'],
+                    ]}
                   />
                   <p>
                     É o mesmo método de multiplicadores de Lagrange do Cálculo 2, generalizado para restrições de desigualdade
@@ -527,7 +649,15 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               </Block>
 
               <Block title="Kernel RBF: distância vira semelhança">
-                <Eq t={T`K(\mathbf{x},\mathbf{x}') = \exp\!\left(-\gamma\,\|\mathbf{x}-\mathbf{x}'\|^2\right), \qquad \gamma = \frac{1}{d\cdot\operatorname{Var}(X)}`} />
+                <Eq t={T`\begin{gathered} K(\mathbf{x},\mathbf{x}') = \exp\!\left(-\gamma\,\|\mathbf{x}-\mathbf{x}'\|^2\right) \\[4pt] \gamma = \frac{1}{d\cdot\operatorname{Var}(X)} \end{gathered}`}
+                  w={[
+                    [T`\|\mathbf{x}-\mathbf{x}'\|^2`, 'quadrado da distância euclidiana entre as duas sessões'],
+                    [T`\gamma`, 'largura do kernel (letra grega “gama”): γ grande faz a semelhança cair rápido com a distância'],
+                    [T`d`, 'número de features (13 no Cowrie)'],
+                    [T`\operatorname{Var}(X)`, 'variância de todos os valores da tabela de treino X (≈ 1 depois da normalização)'],
+                    [T`\exp(\cdot)`, 'exponencial, e elevado ao argumento'],
+                  ]}
+                />
                 <p>
                   <M t="K" /> vale 1 para sessões idênticas e decai como uma gaussiana com a distância. É por isso que a escala
                   importa tanto (seção 3): o kernel depende de <M t={T`\|\mathbf{x}-\mathbf{x}'\|`} />.
@@ -545,7 +675,8 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                     <code>SVC(kernel="rbf", C=10, gamma="scale")</code> depois do <code>StandardScaler</code>. Para 4 classes, o
                     scikit-learn treina <M t={T`\binom{4}{2} = 6`} /> SVMs, uma por par de classes, e vota. A probabilidade sai do
                     ajuste de Platt, uma sigmoide sobre a saída da SVM:{' '}
-                    <M t={T`P(y=1\mid f) = \frac{1}{1+e^{Af+B}}`} />.
+                    <M t={T`P(y=1\mid f) = \frac{1}{1+e^{Af+B}}`} />, em que <M t="f" /> é a distância com sinal da sessão até a
+                    fronteira e <M t="A" />, <M t="B" /> são duas constantes ajustadas por regressão logística nos dados de treino.
                   </p>
                 </Note>
               </Block>
@@ -559,8 +690,26 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               intro="Em vez de árvores independentes, o boosting soma árvores em sequência. Cada nova árvore é escolhida para reduzir a perda que sobrou, usando a derivada primeira e a segunda da perda."
             >
               <Block title="Modelo aditivo e função objetivo">
-                <Eq t={T`\hat{y}_i^{(t)} = \hat{y}_i^{(t-1)} + \eta\, f_t(\mathbf{x}_i), \qquad \mathcal{L}^{(t)} = \sum_{i=1}^{N} \ell\big(y_i,\ \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\big) + \Omega(f_t)`} />
-                <Eq t={T`\Omega(f) = \gamma\,T + \frac{\lambda}{2}\sum_{j=1}^{T} w_j^2 \qquad (T \text{ folhas, } w_j \text{ valor da folha } j)`} />
+                <Eq t={T`\begin{gathered} \hat{y}_i^{(t)} = \hat{y}_i^{(t-1)} + \eta\, f_t(\mathbf{x}_i) \\[4pt] \mathcal{L}^{(t)} = \sum_{i=1}^{N} \ell\big(y_i,\ \hat{y}_i^{(t-1)} + f_t(\mathbf{x}_i)\big) + \Omega(f_t) \end{gathered}`}
+                  w={[
+                    [T`t`, 'número da rodada de boosting (uma árvore nova por rodada, 300 no total)'],
+                    [T`\hat{y}_i^{(t)}`, 'previsão para a sessão i depois de t árvores (um número real, o “escore” antes de virar probabilidade)'],
+                    [T`f_t`, 'árvore adicionada na rodada t'],
+                    [T`\eta`, 'taxa de aprendizado (letra grega “eta”): encolhe cada árvore para o modelo avançar devagar (0,1 no BeeIA)'],
+                    [T`\ell(y_i, \hat{y}_i)`, 'perda: mede o quão longe a previsão está do rótulo verdadeiro y_i'],
+                    [T`\Omega(f_t)`, 'penalidade de complexidade da árvore nova (definida abaixo)'],
+                    [T`\mathcal{L}^{(t)}`, 'função objetivo da rodada t: erro total mais penalidade; a árvore f_t é escolhida para minimizá-la'],
+                  ]}
+                />
+                <Eq
+                  t={T`\Omega(f) = \gamma\,T + \frac{\lambda}{2}\sum_{j=1}^{T} w_j^2`}
+                  w={[
+                    [T`T`, 'número de folhas da árvore'],
+                    [T`w_j`, 'valor (peso) da folha j: o quanto ela soma ao escore das sessões que caem nela'],
+                    [T`\gamma`, 'custo por folha: desestimula árvores grandes (0 por padrão)'],
+                    [T`\lambda`, 'regularização dos pesos (letra grega “lambda”): desestimula folhas com valores extremos (1 por padrão)'],
+                  ]}
+                />
               </Block>
 
               <Block title="O passo de Cálculo: expansão de Taylor de 2ª ordem">
@@ -568,32 +717,59 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   Em torno da previsão atual, com <M t={T`g_i = \partial_{\hat{y}}\,\ell`} /> e{' '}
                   <M t={T`h_i = \partial^2_{\hat{y}}\,\ell`} />:
                 </p>
-                <Eq t={T`\ell\big(y_i, \hat{y}_i + f\big) \approx \ell(y_i,\hat{y}_i) + g_i\, f + \tfrac{1}{2}\, h_i\, f^2`} />
+                <Eq
+                  t={T`\ell\big(y_i, \hat{y}_i + f\big) \approx \ell(y_i,\hat{y}_i) + g_i\, f + \tfrac{1}{2}\, h_i\, f^2`}
+                  w={[
+                    [T`f`, 'correção que a árvore nova soma à previsão da sessão i (o “h” da fórmula de Taylor)'],
+                    [T`g_i`, 'gradiente: derivada primeira da perda em relação à previsão, calculada na previsão atual'],
+                    [T`h_i`, 'hessiana: derivada segunda da perda, também na previsão atual (curvatura)'],
+                  ]}
+                />
                 <p>
                   Numa folha <M t="j" />, todas as sessões recebem o mesmo valor <M t="w_j" />. Somando{' '}
                   <M t={T`G_j = \sum g_i`} /> e <M t={T`H_j = \sum h_i`} /> das sessões da folha, o objetivo da folha é uma parábola em{' '}
                   <M t="w_j" />:
                 </p>
-                <Eq t={T`F(w_j) = G_j\, w_j + \tfrac{1}{2}(H_j+\lambda)\, w_j^2, \qquad F'(w_j) = 0 \;\Rightarrow\; w_j^{*} = -\frac{G_j}{H_j+\lambda}`} />
+                <Eq t={T`\begin{gathered} F(w_j) = G_j\, w_j + \tfrac{1}{2}(H_j+\lambda)\, w_j^2 \\[4pt] F'(w_j) = G_j + (H_j+\lambda)\,w_j = 0 \;\Rightarrow\; w_j^{*} = -\frac{G_j}{H_j+\lambda} \end{gathered}`}
+                  w={[
+                    [T`G_j,\ H_j`, 'soma dos gradientes e das hessianas das sessões que caem na folha j'],
+                    [T`F(w_j)`, 'contribuição da folha j para o objetivo, como função do seu valor w_j (uma parábola)'],
+                    [T`w_j^{*}`, 'valor ótimo da folha: o vértice da parábola, onde a derivada se anula'],
+                  ]}
+                />
                 <p>
                   Como <M t={T`F''(w_j) = H_j + \lambda > 0`} />, é mínimo. Substituindo, <M t={T`F(w_j^*) = -\tfrac{1}{2}G_j^2/(H_j+\lambda)`} />, e o
                   ganho de dividir uma folha em esquerda e direita é
                 </p>
-                <Eq t={T`\text{Ganho} = \frac{1}{2}\left[\frac{G_E^2}{H_E+\lambda} + \frac{G_D^2}{H_D+\lambda} - \frac{(G_E+G_D)^2}{H_E+H_D+\lambda}\right] - \gamma`} />
+                <Eq t={T`\begin{aligned} \text{Ganho} = \frac{1}{2}\Bigg[ & \frac{G_E^2}{H_E+\lambda} + \frac{G_D^2}{H_D+\lambda} \\ & - \frac{(G_E+G_D)^2}{H_E+H_D+\lambda}\Bigg] - \gamma \end{aligned}`}
+                  w={[
+                    [T`G_E, H_E`, 'somas de gradientes e hessianas das sessões que iriam para a folha da esquerda'],
+                    [T`G_D, H_D`, 'o mesmo para a folha da direita'],
+                    [T`\text{Ganho}`, 'quanto o objetivo diminui ao dividir a folha; o corte só é feito se o ganho for positivo'],
+                  ]}
+                />
                 <Note kind="calc">
                   <p>
                     Com perda logística <M t={T`\ell = -[y\ln p + (1-y)\ln(1-p)]`} /> e <M t={T`p = \sigma(\hat{y}) = 1/(1+e^{-\hat{y}})`} />, a
                     regra da cadeia e <M t={T`\sigma' = \sigma(1-\sigma)`} /> dão
                   </p>
-                  <Eq t={T`g = p - y, \qquad h = p\,(1-p).`} />
+                  <Eq
+                    t={T`g = p - y, \qquad h = p\,(1-p).`}
+                    w={[
+                      [T`y`, 'rótulo verdadeiro: 1 se a sessão é da classe, 0 se não'],
+                      [T`\hat{y}`, 'escore atual do modelo (número real qualquer)'],
+                      [T`p = \sigma(\hat{y})`, 'escore convertido em probabilidade pela sigmoide σ, que leva ℝ em (0, 1)'],
+                      [T`\ln`, 'logaritmo natural'],
+                    ]}
+                  />
                   <p>No caso de várias classes, a mesma conta vale com a softmax, uma coordenada por classe.</p>
                 </Note>
                 <Note>
                   <p>
                     Uma folha com 3 sessões, <M t={T`p = 0{,}5`} /> para todas (início do treino) e rótulos <M t={T`y = (1, 1, 0)`} />:
                   </p>
-                  <Eq t={T`g = (-0{,}5,\,-0{,}5,\,0{,}5) \Rightarrow G = -0{,}5; \qquad h = 0{,}25 \text{ cada} \Rightarrow H = 0{,}75`} />
-                  <Eq t={T`w^* = -\frac{-0{,}5}{0{,}75 + 1} \approx 0{,}286, \qquad \eta\, w^* = 0{,}1 \times 0{,}286 \approx 0{,}029`} />
+                  <Eq t={T`\begin{gathered} g = (-0{,}5,\,-0{,}5,\,0{,}5) \Rightarrow G = -0{,}5 \\ h = (0{,}25,\, 0{,}25,\, 0{,}25) \Rightarrow H = 0{,}75 \end{gathered}`} />
+                  <Eq t={T`\begin{gathered} w^* = -\frac{-0{,}5}{0{,}75 + 1} \approx 0{,}286 \\ \eta\, w^* = 0{,}1 \times 0{,}286 \approx 0{,}029 \end{gathered}`} />
                   <p>A folha empurra levemente a previsão na direção da maioria (classe 1). A taxa <M t={T`\eta`} /> deixa o passo pequeno.</p>
                 </Note>
                 <Note kind="beeia">
@@ -614,16 +790,23 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               intro="As 13 features resumem a sessão e perdem a ordem dos eventos. O experimento do TCC2 testou se uma rede que lê a sequência crua aprende algo melhor."
             >
               <Block title="Como um evento vira vetor">
-                <p>
-                  Cada evento vira <M t={T`\mathbf{e}_t = [\,E_{\text{tipo}} \,;\, E_{\text{comando}} \,;\, \ln(1+\Delta t)\,] \in \mathbb{R}^{65}`} />: dois embeddings de 32 dimensões (tipo do evento e binário executado, como <code>wget</code> ou{' '}
-                  <code>uname</code>) e o intervalo desde o evento anterior, em ms.
-                </p>
+                <Eq
+                  t={T`\mathbf{e}_t = \big[\,E_{\text{tipo}} \,;\, E_{\text{comando}} \,;\, \ln(1+\Delta t)\,\big] \in \mathbb{R}^{32+32+1} = \mathbb{R}^{65}`}
+                  w={[
+                    [T`t`, 'posição do evento na sessão (1º, 2º, 3º…); aqui t conta eventos, não tempo'],
+                    [T`\mathbf{e}_t`, 'vetor que representa o evento t para a rede'],
+                    [T`E_{\text{tipo}}`, 'embedding do tipo do evento (conexão, login falho, comando…): 32 números que a rede aprende no treino'],
+                    [T`E_{\text{comando}}`, 'embedding do programa executado, como wget ou uname (argumentos descartados): mais 32 números aprendidos'],
+                    [T`\Delta t`, 'milissegundos desde o evento anterior'],
+                    [T`[\,a \,;\, b\,]`, 'concatenação: os vetores são colocados um depois do outro'],
+                  ]}
+                />
                 <Note kind="calc">
                   <p>
                     Por que <M t={T`\ln(1+x)`} />? Os intervalos vão de ~10 ms (script) a dezenas de segundos (humano). A derivada{' '}
                     <M t={T`\frac{d}{dx}\ln(1+x) = \frac{1}{1+x}`} /> encolhe as diferenças grandes e preserva as pequenas:
                   </p>
-                  <Eq t={T`\ln 11 \approx 2{,}40, \quad \ln 101 \approx 4{,}62, \quad \ln 10\,001 \approx 9{,}21, \quad \ln 30\,001 \approx 10{,}31`} />
+                  <Eq t={T`\begin{gathered} \ln 11 \approx 2{,}40, \quad \ln 101 \approx 4{,}62 \\ \ln 10\,001 \approx 9{,}21, \quad \ln 30\,001 \approx 10{,}31 \end{gathered}`} />
                   <p>De 10 ms a 30 s há um fator 3.000, que vira uma faixa de 2,4 a 10,3.</p>
                 </Note>
               </Block>
@@ -637,6 +820,23 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
 \mathbf{c}_t &= \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \tilde{\mathbf{c}}_t && \text{(memória)} \\
 \mathbf{o}_t &= \sigma(W_o[\mathbf{h}_{t-1};\mathbf{e}_t] + \mathbf{b}_o), \quad \mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t) && \text{(saída)}
 \end{aligned}`}
+                  w={[
+                    [T`\mathbf{e}_t`, 'evento t da sessão (vetor de 65 números, acima)'],
+                    [T`\mathbf{h}_{t-1}`, 'estado oculto anterior: o “resumo” da sessão até o evento t − 1 (128 números)'],
+                    [T`\mathbf{c}_t`, 'memória de longo prazo da célula depois do evento t'],
+                    [T`\mathbf{f}_t, \mathbf{i}_t, \mathbf{o}_t`, 'portões de esquecer, guardar e mostrar: vetores com entradas entre 0 (fechado) e 1 (aberto)'],
+                    [T`\tilde{\mathbf{c}}_t`, 'candidato a entrar na memória, calculado a partir do evento novo'],
+                    [T`W_f, W_i, W_c, W_o`, 'matrizes de pesos aprendidas no treino (uma por portão)'],
+                    [T`\mathbf{b}_f, \dots, \mathbf{b}_o`, 'vetores de viés aprendidos'],
+                    [
+                      T`\sigma(z)`,
+                      <>
+                        sigmoide, <M t={T`1/(1+e^{-z})`} />: leva qualquer número para (0, 1), por isso serve de “torneira”
+                      </>,
+                    ],
+                    [T`\tanh`, 'tangente hiperbólica: leva qualquer número para (−1, 1)'],
+                    [T`\odot`, 'produto elemento a elemento (coordenada por coordenada)'],
+                  ]}
                 />
                 <Note kind="calc">
                   <p>
@@ -655,7 +855,18 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
               </Block>
 
               <Block title="Transformer: atenção">
-                <Eq t={T`\operatorname{Atenção}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V`} />
+                <Eq
+                  t={T`\operatorname{Atenção}(Q,K,V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V`}
+                  w={[
+                    [T`Q`, 'consultas: uma linha por evento, dizendo “o que este evento procura”'],
+                    [T`K`, 'chaves: uma linha por evento, dizendo “o que este evento oferece” (aqui K não é número de classes)'],
+                    [T`V`, 'valores: a informação que cada evento repassa'],
+                    [T`Q, K, V`, 'as três são obtidas multiplicando os vetores dos eventos por matrizes aprendidas'],
+                    [T`K^{\top}`, 'transposta de K; QKᵀ é a tabela de produtos internos entre todos os pares de eventos'],
+                    [T`d_k`, 'dimensão de cada consulta/chave (32 no BeeIA)'],
+                    [T`\operatorname{softmax}`, 'transforma cada linha da tabela em pesos positivos que somam 1'],
+                  ]}
+                />
                 <p>
                   Cada evento compara sua consulta <M t="Q" /> com a chave <M t="K" /> de todos os outros e faz uma média ponderada
                   dos valores <M t="V" />. O resultado é que o evento <code>wget</code> pode “olhar” para o login bem-sucedido 30
@@ -673,13 +884,35 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
 
               <Block title="Treino das redes">
                 <p>Perda de entropia cruzada com suavização de rótulos <M t={T`\varepsilon = 0{,}05`} />:</p>
-                <Eq t={T`\tilde{y}_k = (1-\varepsilon)\,y_k + \frac{\varepsilon}{K}, \qquad \mathcal{L} = -\sum_{k=1}^{K}\tilde{y}_k \ln p_k, \qquad \frac{\partial \mathcal{L}}{\partial z_k} = p_k - \tilde{y}_k`} />
+                <Eq t={T`\begin{gathered} \tilde{y}_k = (1-\varepsilon)\,y_k + \frac{\varepsilon}{K} \\[4pt] \mathcal{L} = -\sum_{k=1}^{K}\tilde{y}_k \ln p_k, \qquad \frac{\partial \mathcal{L}}{\partial z_k} = p_k - \tilde{y}_k \end{gathered}`}
+                  w={[
+                    [T`y_k`, 'rótulo verdadeiro em forma de vetor: 1 na classe certa e 0 nas outras'],
+                    [T`\varepsilon`, 'intensidade da suavização (letra grega “épsilon”), 0,05'],
+                    [T`\tilde{y}_k`, 'alvo suavizado que a rede tenta imitar'],
+                    [T`z_k`, 'saída bruta da rede para a classe k (o “logit”, antes da softmax)'],
+                    [
+                      T`p_k`,
+                      <>
+                        probabilidade prevista para a classe k, <M t={T`p_k = e^{z_k} / \sum_j e^{z_j}`} /> (softmax)
+                      </>,
+                    ],
+                    [T`\mathcal{L}`, 'perda de uma sessão: pequena quando a rede dá probabilidade alta à classe certa'],
+                  ]}
+                />
                 <p>
                   Com <M t="K=4" />, o alvo da classe certa é 0,9625 e o das outras, 0,0125: a rede não é incentivada a ter certeza
                   absoluta. A última igualdade sai da derivada da softmax <M t={T`p_k = e^{z_k}/\sum_j e^{z_j}`} />. O otimizador é o
                   AdamW (taxa <M t={T`10^{-3}`} />, decaimento de pesos <M t={T`10^{-4}`} />), com taxa em cosseno
                 </p>
-                <Eq t={T`\eta_t = \frac{\eta_0}{2}\left(1 + \cos\frac{\pi t}{T}\right)`} />
+                <Eq
+                  t={T`\eta_t = \frac{\eta_0}{2}\left(1 + \cos\frac{\pi t}{T}\right)`}
+                  w={[
+                    [T`\eta_t`, 'taxa de aprendizado na época t (tamanho do passo do gradiente)'],
+                    [T`\eta_0`, 'taxa inicial, 10⁻³'],
+                    [T`t`, 'época atual (uma passada completa pelos dados de treino)'],
+                    [T`T`, 'número total de épocas (30); a taxa desce suavemente de η₀ até 0'],
+                  ]}
+                />
                 <p>e norma do gradiente limitada a 1.</p>
               </Block>
             </Section>
@@ -693,8 +926,20 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
             >
               <Block title="Precisão, revocação e F1">
                 <p>Para cada classe <M t="k" />, com verdadeiros positivos (VP), falsos positivos (FP) e falsos negativos (FN):</p>
-                <Eq t={T`P_k = \frac{VP}{VP+FP}, \qquad R_k = \frac{VP}{VP+FN}, \qquad F1_k = \frac{2\,P_k R_k}{P_k + R_k} = \left(\frac{P_k^{-1}+R_k^{-1}}{2}\right)^{-1}`} />
-                <Eq t={T`\text{F1-macro} = \frac{1}{K}\sum_{k=1}^{K} F1_k`} />
+                <Eq t={T`\begin{gathered} P_k = \frac{VP}{VP+FP}, \qquad R_k = \frac{VP}{VP+FN} \\[4pt] F1_k = \frac{2\,P_k R_k}{P_k + R_k} = \left(\frac{P_k^{-1}+R_k^{-1}}{2}\right)^{-1} \end{gathered}`}
+                  w={[
+                    [T`VP`, 'verdadeiros positivos: sessões da classe k que o modelo chamou de k'],
+                    [T`FP`, 'falsos positivos: sessões de outra classe que o modelo chamou de k (alarme falso)'],
+                    [T`FN`, 'falsos negativos: sessões da classe k que o modelo chamou de outra coisa (ataque perdido)'],
+                    [T`P_k`, 'precisão: quando o modelo diz “k”, com que frequência acerta'],
+                    [T`R_k`, 'revocação (recall): de todas as sessões k, quantas o modelo encontrou'],
+                    [T`F1_k`, 'média harmônica de P_k e R_k, entre 0 e 1'],
+                  ]}
+                />
+                <Eq
+                  t={T`\text{F1-macro} = \frac{1}{K}\sum_{k=1}^{K} F1_k`}
+                  w={[[T`K`, 'número de classes; cada classe pesa igual, seja ela comum ou rara']]}
+                />
                 <p>
                   O F1 é a média harmônica de precisão e revocação. Ela pune o desequilíbrio: com <M t="P=1" /> e{' '}
                   <M t={T`R=0{,}1`} />, a média aritmética seria 0,55, mas <M t={T`F1 = 0{,}2/1{,}1 \approx 0{,}18`} />.
@@ -704,7 +949,7 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                     Num conjunto com 98,6% de força bruta (a proporção prevista no Cowrie real), um “modelo” que sempre responde
                     força bruta tem acurácia 98,6%, mas
                   </p>
-                  <Eq t={T`F1_{\text{bf}} = \frac{2 \cdot 0{,}986 \cdot 1}{0{,}986 + 1} \approx 0{,}993, \qquad F1_{\text{outras}} = 0 \;\Rightarrow\; \text{F1-macro} = \frac{0{,}993}{4} \approx 0{,}25.`} />
+                  <Eq t={T`\begin{gathered} F1_{\text{bf}} = \frac{2 \cdot 0{,}986 \cdot 1}{0{,}986 + 1} \approx 0{,}993, \qquad F1_{\text{outras}} = 0 \\[4pt] \Rightarrow\; \text{F1-macro} = \frac{0{,}993 + 0 + 0 + 0}{4} \approx 0{,}25 \end{gathered}`} />
                   <p>O F1-macro denuncia o modelo inútil; a acurácia, não. Exemplo ilustrativo.</p>
                 </Note>
               </Block>
@@ -715,13 +960,31 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   e o resultado é a média. Para saber se uma diferença entre modelos é real, cada experimento foi repetido com
                   sementes aleatórias diferentes:
                 </p>
-                <Eq t={T`\bar{F} = \frac{1}{n}\sum_{r=1}^{n} F_r, \qquad s = \sqrt{\frac{1}{n-1}\sum_{r=1}^{n}(F_r - \bar{F})^2}`} />
+                <Eq t={T`\bar{F} = \frac{1}{n}\sum_{r=1}^{n} F_r, \qquad s = \sqrt{\frac{1}{n-1}\sum_{r=1}^{n}(F_r - \bar{F})^2}`}
+                  w={[
+                    [T`n`, 'número de execuções do experimento (30 na comparação dos algoritmos)'],
+                    [T`r`, 'índice da execução; cada uma usa uma semente aleatória diferente'],
+                    [T`F_r`, 'F1-macro obtido na execução r'],
+                    [T`\bar{F}`, 'F1-macro médio, o número que aparece nas tabelas'],
+                    [T`s`, 'desvio padrão amostral (divide por n − 1): o “±” das tabelas'],
+                  ]}
+                />
                 <Note kind="calc" label="Teste de diferença (cálculo nosso)">
                   <p>
                     Com ambiguidade 0,6 e <M t="n=30" /> execuções, SVM teve 0,9281 ± 0,0056 e Random Forest 0,9265 ± 0,0058. A
-                    estatística de Welch é
+                    estatística de Welch compara duas médias levando em conta o desvio de cada uma:
                   </p>
-                  <Eq t={T`t = \frac{0{,}9281 - 0{,}9265}{\sqrt{\dfrac{0{,}0056^2}{30} + \dfrac{0{,}0058^2}{30}}} = \frac{0{,}0016}{0{,}00147} \approx 1{,}09,`} />
+                  <Eq
+                    t={T`t = \frac{\bar{F}_1 - \bar{F}_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}`}
+                    w={[
+                      [T`\bar{F}_1, \bar{F}_2`, 'médias dos dois modelos (SVM e Random Forest)'],
+                      [T`s_1, s_2`, 'desvios padrão de cada um'],
+                      [T`n_1, n_2`, 'número de execuções de cada um (30)'],
+                      [T`t`, 'diferença entre as médias medida em “erros padrão”; |t| acima de ~2 indica diferença real'],
+                    ]}
+                  />
+                  <p>Com os números:</p>
+                  <Eq t={T`\begin{gathered} t = \frac{0{,}9281 - 0{,}9265}{\sqrt{\dfrac{0{,}0056^2}{30} + \dfrac{0{,}0058^2}{30}}} \\[4pt] = \frac{0{,}0016}{0{,}00147} \approx 1{,}09 \end{gathered}`} />
                   <p>
                     bem abaixo de ~2, o valor usual para 5% de significância. A diferença é compatível com acaso: os modelos
                     empatam.
@@ -734,12 +997,15 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   Para validar com tráfego real, dois revisores rotularam as mesmas sessões sem ver a resposta do modelo. Concordar
                   por acaso é fácil quando uma classe domina, então se desconta a concordância esperada ao acaso:
                 </p>
-                <Eq t={T`\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_{k} p_{1k}\, p_{2k}`} />
-                <p>
-                  <M t="p_o" /> é a fração de sessões em que os dois concordam; <M t={T`p_{1k}`} /> e <M t={T`p_{2k}`} /> são as
-                  frações que cada revisor deu à classe <M t="k" />. <M t={T`\kappa = 1`} /> é concordância perfeita,{' '}
-                  <M t={T`\kappa = 0`} /> é o que se esperaria ao acaso.
-                </p>
+                <Eq
+                  t={T`\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_{k} p_{1k}\, p_{2k}`}
+                  w={[
+                    [T`\kappa`, 'kappa (letra grega “capa”): 1 é concordância perfeita, 0 é o que se esperaria ao acaso'],
+                    [T`p_o`, 'concordância observada: fração das sessões em que os dois revisores deram o mesmo rótulo'],
+                    [T`p_{1k},\ p_{2k}`, 'fração das sessões que o revisor 1 e o revisor 2, cada um, colocaram na classe k'],
+                    [T`p_e`, 'concordância esperada ao acaso: a chance de os dois coincidirem rotulando de forma independente'],
+                  ]}
+                />
                 <Note kind="beeia">
                   <p>
                     Cowrie: <M t={T`p_o = 0{,}896`} /> e <M t={T`\kappa = 0{,}82`} />. Isolando na fórmula,{' '}
@@ -763,7 +1029,8 @@ D &= t_{\text{fim}} - t_{\text{con}} \quad \text{(duração, em s)} \\
                   <code>has_reverse_shell</code>, <code>has_wget_curl</code>). Random Forest e XGBoost tiveram F1-macro 1,0000 e o RF
                   não errou nenhuma das 400 sessões de teste. Isso mede a capacidade de reconstruir o <code>if/else</code> do
                   gerador, não de reconhecer ataques. O TCC2 passou a injetar ambiguidade com um parâmetro{' '}
-                  <M t={T`a \in [0,1]`} />:
+                  <M t={T`a \in [0,1]`} />, em que <M t="a=0" /> reproduz o dado original e <M t="a=1" /> é o máximo de
+                  ambiguidade. Cada mecanismo abaixo acontece com probabilidade proporcional a <M t="a" />:
                 </p>
                 <Table
                   head={['Mecanismo', 'Probabilidade por sessão']}
