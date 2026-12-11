@@ -57,7 +57,7 @@ const pt = {
     educationValue: 'Eng. da Computação · IESB',
     stats: [
       { val: '10 mil+', label: 'imóveis monitorados na plataforma de precificação' },
-      { val: '21,7 mil', label: 'sessões de ataque classificadas por IA no BeeIA' },
+      { val: '82 mil', label: 'sessões de ataque classificadas por IA no BeeIA' },
       { val: '2', label: 'apps mobile publicados nas lojas' },
       { val: '2024', label: 'em produção com dados reais desde' },
     ],
@@ -108,16 +108,16 @@ const pt = {
     tag: 'Sobre mim',
     title: 'Analista de dados. Engenheiro por formação. Construtor por natureza.',
     intro:
-      'Estudante de Engenharia da Computação no IESB e Analista de Dados na 61 Imóveis, onde sou responsável pela plataforma de inteligência que a empresa usa todos os dias para precificar imóveis, acompanhar leads e gerir corretores.',
+      'Bacharel em Engenharia da Computação pelo IESB e Analista de Dados na 61 Imóveis, onde sou responsável pela plataforma de inteligência que a empresa usa todos os dias para precificar imóveis, acompanhar leads e gerir corretores.',
     story: [
       'Comecei a programar sem ter noção do tamanho da área. A curiosidade virou vontade de resolver problemas reais — daqueles em que uma consulta bem escrita ou um pipeline confiável muda o dia de alguém.',
       'Entrei na 61 Imóveis como estagiário de engenharia de dados em 2024. Hoje cuido da plataforma de ponta a ponta: o scraping que coleta o mercado, o estudo estatístico que gera os preços, a API, o site, os apps dos corretores e dos proprietários e a infraestrutura na AWS que mantém tudo no ar.',
       'Também construí um assistente de IA que conversa com clientes, busca imóveis e precifica usando ferramentas da própria plataforma — e endureci a segurança da API, com autenticação JWT e escopo de acesso por usuário.',
-      'Na faculdade, meu foco é redes e cibersegurança. No TCC, o BeeIA, coloquei honeypots na internet com IA classificando ataques reais e uma avaliação cega com dois revisores para medir o modelo fora do laboratório.',
+      'Na faculdade, meu foco foi redes e cibersegurança. No TCC, o BeeIA, coloquei honeypots na internet com IA classificando ataques reais e uma avaliação cega com dois revisores para medir o modelo fora do laboratório.',
     ],
     profileTitle: 'Perfil',
     profileItems: [
-      ['Formação', 'Engenharia da Computação'],
+      ['Formação', 'Bacharel em Engenharia da Computação (2026)'],
       ['Instituição', 'IESB — Campus Asa Sul'],
       ['Cargo atual', 'Analista de Dados · 61 Imóveis'],
       ['TCC', 'BeeIA — Honeypots + IA'],
@@ -174,7 +174,7 @@ const pt = {
     {
       title: 'Bacharelado em Engenharia da Computação',
       org: 'IESB — Campus Asa Sul',
-      period: '2023 — Presente',
+      period: '2023 — 2026',
       desc: 'Foco em redes de computadores e cibersegurança. TCC: BeeIA — análise de ameaças com honeypots e IA, apresentado no REBOOT 2026.',
     },
   ],
@@ -207,7 +207,7 @@ const pt = {
         tone: 'accent',
         headline: 'Monitoramento de ameaças reais com honeypots e Machine Learning.',
         desc: 'Honeypots Cowrie e Dionaea na AWS capturam ataques 24h; um modelo Random Forest por honeypot classifica cada sessão por tipo e criticidade, um LLM gera relatórios e um dashboard em tempo real mostra tudo via WebSocket. Inclui contenção de saída fail-closed, monitor de integridade, alertas e backup imutável no S3.',
-        metrics: [{ val: '21,7 mil', label: 'sessões' }, { val: '129', label: 'países' }],
+        metrics: [{ val: '82 mil', label: 'sessões' }, { val: '151', label: 'países' }],
         stack: ['Python', 'scikit-learn', 'Docker', 'React', 'WebSocket', 'AWS', 'nftables'],
         link: 'https://github.com/Mayronmalaquias/tpotce-TCC',
         linkType: 'code',
@@ -392,7 +392,7 @@ const en = {
     educationValue: 'Computer Eng. · IESB',
     stats: [
       { val: '10k+', label: 'properties tracked by the pricing platform' },
-      { val: '21.7k', label: 'attack sessions classified by AI in BeeIA' },
+      { val: '82k', label: 'attack sessions classified by AI in BeeIA' },
       { val: '2', label: 'mobile apps published on the stores' },
       { val: '2024', label: 'shipping to production with real data since' },
     ],
@@ -443,16 +443,16 @@ const en = {
     tag: 'About me',
     title: 'Data analyst. Engineer by training. Builder by nature.',
     intro:
-      'Computer Engineering student at IESB and Data Analyst at 61 Imóveis, where I own the intelligence platform the company relies on every day to price properties, track leads and manage its agents.',
+      'Computer Engineering graduate from IESB and Data Analyst at 61 Imóveis, where I own the intelligence platform the company relies on every day to price properties, track leads and manage its agents.',
     story: [
       'I started coding without realizing how big the field was. Curiosity turned into a drive to solve real problems — the kind where a well-written query or a reliable pipeline changes someone’s day.',
       'I joined 61 Imóveis as a data engineering intern in 2024. Today I run the platform end to end: the scraper that collects the market, the statistical study that produces prices, the API, the website, the apps for agents and owners, and the AWS infrastructure that keeps it all online.',
       'I also built an AI assistant that talks to customers, searches listings and prices properties using the platform’s own tools — and hardened the API’s security with JWT authentication and per-user access scopes.',
-      'At university my focus is networking and cybersecurity. For my capstone, BeeIA, I put honeypots on the internet with AI classifying real attacks, plus a blind two-reviewer evaluation to measure the model outside the lab.',
+      'At university my focus was networking and cybersecurity. For my capstone, BeeIA, I put honeypots on the internet with AI classifying real attacks, plus a blind two-reviewer evaluation to measure the model outside the lab.',
     ],
     profileTitle: 'Profile',
     profileItems: [
-      ['Degree', 'Computer Engineering'],
+      ['Degree', 'B.Sc. in Computer Engineering (2026)'],
       ['University', 'IESB — Asa Sul Campus'],
       ['Current role', 'Data Analyst · 61 Imóveis'],
       ['Capstone', 'BeeIA — Honeypots + AI'],
@@ -509,7 +509,7 @@ const en = {
     {
       title: 'B.Sc. in Computer Engineering',
       org: 'IESB — Asa Sul Campus, Brasília',
-      period: '2023 — Present',
+      period: '2023 — 2026',
       desc: 'Focus on computer networks and cybersecurity. Capstone: BeeIA — threat analysis with honeypots and AI, presented at REBOOT 2026.',
     },
   ],
@@ -542,7 +542,7 @@ const en = {
         tone: 'accent',
         headline: 'Real-world threat monitoring with honeypots and Machine Learning.',
         desc: 'Cowrie and Dionaea honeypots on AWS capture attacks 24/7; one Random Forest model per honeypot classifies every session by type and severity, an LLM writes reports and a real-time dashboard streams it all over WebSocket. Includes fail-closed egress containment, integrity monitoring, alerting and immutable S3 backups.',
-        metrics: [{ val: '21.7k', label: 'sessions' }, { val: '129', label: 'countries' }],
+        metrics: [{ val: '82k', label: 'sessions' }, { val: '151', label: 'countries' }],
         stack: ['Python', 'scikit-learn', 'Docker', 'React', 'WebSocket', 'AWS', 'nftables'],
         link: 'https://github.com/Mayronmalaquias/tpotce-TCC',
         linkType: 'code',
